@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { apiFetch } from '../config/api';
 
 const AuthContext = createContext(null);
 
@@ -31,7 +32,7 @@ export function AuthProvider({ children }) {
           return;
         }
 
-        const res = await fetch('/api/auth/me', { credentials: 'include' });
+        const res = await apiFetch('/api/auth/me');
         if (!res.ok) return;
         const data = await res.json();
         if (data && data.data) setUser(data.data);
@@ -50,7 +51,7 @@ export function AuthProvider({ children }) {
 
   const logout = async () => {
     try {
-      await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' });
+      await apiFetch('/api/auth/logout', { method: 'POST' });
     } catch (err) {
       // ignore
     } finally {

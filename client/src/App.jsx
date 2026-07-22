@@ -12,6 +12,7 @@ import AuthPage from "./components/AuthPage";
 import { AuthProvider } from "./context/AuthContext";
 import ProtectedRoute from "./components/ProtectedRoute";
 import Footer from "./components/Footer";
+import { apiFetch } from "./config/api";
 import "./App.css";
 
 function App() {
@@ -25,9 +26,9 @@ function App() {
     async function fetchData() {
       try {
         const [indRes, statsRes, trendsRes] = await Promise.all([
-          fetch("/api/industries"),
-          fetch("/api/stats"),
-          fetch("/api/trends"),
+          apiFetch("/api/industries"),
+          apiFetch("/api/stats"),
+          apiFetch("/api/trends"),
         ]);
 
         if (!indRes.ok || !statsRes.ok || !trendsRes.ok) {

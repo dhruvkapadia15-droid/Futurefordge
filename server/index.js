@@ -26,13 +26,45 @@ const {
 const app = express();
 const PORT = process.env.PORT || 5000;
 
-const CLIENT_ORIGIN = process.env.CLIENT_ORIGIN || "http://localhost:5173";
+// CLIENT_ORIGIN can be a single URL or a comma-separated list, e.g.
+// "https://your-site.netlify.app,http://localhost:5173"
+const CLIENT_ORIGINS = (process.env.CLIENT_ORIGIN || "http://localhost:5173")
+  .split(",")
+  .map((o) => o.trim())
+  .filter(Boolean);
 
-app.use(cors({ origin: CLIENT_ORIGIN, credentials: true }));
+app.use(
+  cors({
+    origin: (origin, callback) => {
+      // allow non-browser requests (curl, server-to-server) with no origin header
+      if (!origin || CLIENT_ORIGINS.includes(origin)) {
+        return callback(null, true);
+      }
+      return callback(new Error(`CORS blocked for origin: ${origin}`));
+    },
+    credentials: true,
+  })
+);
 app.use(express.json());
 app.use(cookieParser());
 
 const JWT_SECRET = process.env.JWT_SECRET || "dev-secret-change-this";
+
+const isProd = process.env.NODE_ENV === "production";
+
+// In production, the frontend (Netlify) and backend (Render) live on different
+// domains, so the auth cookie must be sameSite:"none" + secure:true or the
+// browser will silently refuse to send/store it on cross-site requests.
+// In local dev, both run on localhost, so "lax" + non-secure works fine.
+function authCookieOptions() {
+  return {
+    httpOnly: true,
+    sameSite: isProd ? "none" : "lax",
+    secure: isProd,
+    maxAge: 7 * 24 * 60 * 60 * 1000,
+    path: "/",
+  };
+}
 
 app.get("/api/health", (_req, res) => {
   res.json({ status: "ok", message: "FutureForge API is running" });
@@ -138,13 +170,7 @@ app.post("/api/auth/register", (req, res) => {
   const user = createUser({ name, email, password });
   // sign jwt and set httpOnly cookie
   const token = jwt.sign({ id: user.id }, JWT_SECRET, { expiresIn: "7d" });
-  res.cookie("ff_token", token, {
-    httpOnly: true,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
-    maxAge: 7 * 24 * 60 * 60 * 1000,
-    path: "/",
-  });
+  res.cookie("ff_token", token, authCookieOptions());
 
   res.status(201).json({ success: true, message: "Account created successfully.", data: { id: user.id, name: user.name, email: user.email } });
 });
@@ -162,13 +188,7 @@ app.post("/api/auth/login", (req, res) => {
   }
 
   const token = jwt.sign({ id: user.id }, JWT_SECRET, { expiresIn: "7d" });
-  res.cookie("ff_token", token, {
-    httpOnly: true,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
-    maxAge: 7 * 24 * 60 * 60 * 1000,
-    path: "/",
-  });
+  res.cookie("ff_token", token, authCookieOptions());
 
   res.json({ success: true, message: "Login successful.", data: { id: user.id, name: user.name, email: user.email } });
 });
@@ -187,7 +207,7 @@ app.get("/api/auth/me", (req, res) => {
 });
 
 app.post("/api/auth/logout", (_req, res) => {
-  res.clearCookie("ff_token", { path: "/" });
+  res.clearCookie("ff_token", { path: "/", sameSite: isProd ? "none" : "lax", secure: isProd });
   res.json({ success: true, message: "Logged out" });
 });
 

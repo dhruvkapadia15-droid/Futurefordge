@@ -2,7 +2,10 @@ const Database = require("better-sqlite3");
 const crypto = require("crypto");
 const path = require("path");
 
-const dbPath = path.join(__dirname, "futureforge.db");
+// On Render (or similar), set DB_PATH to a file inside your mounted persistent
+// disk, e.g. DB_PATH=/data/futureforge.db — otherwise the database resets on
+// every redeploy since the regular filesystem is not persistent there.
+const dbPath = process.env.DB_PATH || path.join(__dirname, "futureforge.db");
 const db = new Database(dbPath);
 
 db.exec(`

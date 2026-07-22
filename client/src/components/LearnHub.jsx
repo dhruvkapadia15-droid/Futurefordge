@@ -1,3 +1,4 @@
+import { apiFetch } from "../config/api";
 import { useEffect, useState } from "react";
 
 const INDUSTRY_LABELS = {
@@ -29,13 +30,13 @@ export default function LearnHub({ industries }) {
 
   const fetchLearnings = async (industry) => {
     const url = industry && industry !== "all" ? `/api/learnings?industry=${industry}` : "/api/learnings";
-    const res = await fetch(url);
+    const res = await apiFetch(url);
     const data = await res.json();
     setLearnings(data);
   };
 
   const fetchStats = async () => {
-    const res = await fetch("/api/learnings/stats");
+    const res = await apiFetch("/api/learnings/stats");
     const data = await res.json();
     setHubStats(data);
   };
@@ -55,7 +56,7 @@ export default function LearnHub({ industries }) {
     setStatus({ type: "", message: "" });
 
     try {
-      const res = await fetch("/api/learnings", {
+      const res = await apiFetch("/api/learnings", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(form),
@@ -79,7 +80,7 @@ export default function LearnHub({ industries }) {
   };
 
   const handleHelpful = async (id) => {
-    const res = await fetch(`/api/learnings/${id}/helpful`, { method: "POST" });
+    const res = await apiFetch(`/api/learnings/${id}/helpful`, { method: "POST" });
     if (res.ok) {
       const data = await res.json();
       setLearnings((prev) =>

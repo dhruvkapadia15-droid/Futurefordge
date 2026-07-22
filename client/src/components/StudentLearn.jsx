@@ -1,3 +1,4 @@
+import { apiFetch } from "../config/api";
 import { useEffect, useState } from "react";
 
 const faqTags = [
@@ -22,14 +23,14 @@ export default function StudentLearn() {
   const [answerText, setAnswerText] = useState("");
 
   const fetchQuestions = async () => {
-    const res = await fetch("/api/questions");
+    const res = await apiFetch("/api/questions");
     if (res.ok) {
       setQuestions(await res.json());
     }
   };
 
   const fetchAdminStatus = async () => {
-    const res = await fetch("/api/admins/status");
+    const res = await apiFetch("/api/admins/status");
     if (res.ok) {
       const data = await res.json();
       setHasAdmins(data.hasAdmins);
@@ -51,7 +52,7 @@ export default function StudentLearn() {
     setStatus({ type: "", message: "" });
 
     try {
-      const res = await fetch("/api/questions", {
+      const res = await apiFetch("/api/questions", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(form),
@@ -84,7 +85,7 @@ export default function StudentLearn() {
       return;
     }
 
-    const res = await fetch("/api/admins", {
+    const res = await apiFetch("/api/admins", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ email: adminEmail }),
@@ -112,7 +113,7 @@ export default function StudentLearn() {
       return handleRegisterFirstAdmin();
     }
 
-    const res = await fetch(`/api/admins/verify?email=${encodeURIComponent(adminEmail)}`);
+    const res = await apiFetch(`/api/admins/verify?email=${encodeURIComponent(adminEmail)}`);
     const data = await res.json();
 
     if (!res.ok) {
@@ -137,7 +138,7 @@ export default function StudentLearn() {
       return;
     }
 
-    const res = await fetch("/api/admins", {
+    const res = await apiFetch("/api/admins", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ email: newAdminEmail, requesterEmail: adminEmail }),
@@ -163,7 +164,7 @@ export default function StudentLearn() {
       return;
     }
 
-    const res = await fetch(`/api/questions/${questionId}/answer`, {
+    const res = await apiFetch(`/api/questions/${questionId}/answer`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ answer: answerText, requesterEmail: adminEmail }),
