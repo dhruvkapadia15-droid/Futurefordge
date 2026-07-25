@@ -1,0 +1,18 @@
+// Base URL of the backend API.
+// In local dev, leave VITE_API_URL unset — Vite's dev proxy (see vite.config.js)
+// forwards "/api/*" to http://localhost:5000 for you.
+// In production (e.g. Vercel), set VITE_API_URL to your deployed backend's URL,
+// e.g. https://futurefordge.onrender.com  (no trailing slash).
+export const API_URL = import.meta.env.VITE_API_URL || "";
+
+/**
+ * Wrapper around fetch() that automatically prefixes API_URL and
+ * sends cookies (needed for the auth session) on every request.
+ * Usage: apiFetch("/api/industries") instead of fetch("/api/industries")
+ */
+export function apiFetch(path, options = {}) {
+  return fetch(`${API_URL}${path}`, {
+    credentials: "include",
+    ...options,
+  });
+}
