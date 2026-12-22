@@ -90,6 +90,10 @@ function authCookieOptions() {
   };
 }
 
+app.get("/", (_req, res) => {
+  res.json({ status: "ok", service: "FutureForge API", health: "/api/health" });
+});
+
 app.get("/api/health", (_req, res) => {
   res.json({ status: "ok", message: "FutureForge API is running" });
 });
