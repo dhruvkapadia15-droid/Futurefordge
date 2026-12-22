@@ -28,7 +28,7 @@ const PORT = process.env.PORT || 5001;
 
 // CLIENT_ORIGIN can be a single URL or a comma-separated list, e.g.
 // "https://your-site.netlify.app,http://localhost:5173"
-const CLIENT_ORIGINS = (process.env.CLIENT_ORIGIN || "http://localhost:5173,http://127.0.0.1:5173")
+const CLIENT_ORIGINS = (process.env.CLIENT_ORIGIN || "http://localhost:5173,http://127.0.0.1:5173,https://dhruvkapadia15-droid.github.io")
   .split(",")
   .map((o) => o.trim())
   .filter(Boolean);

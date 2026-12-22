@@ -3,7 +3,7 @@
 // forwards "/api/*" to http://localhost:5001 for you.
 // In production (e.g. Netlify), set VITE_API_URL to your deployed backend's URL,
 // e.g. https://futureforge-backend.onrender.com  (no trailing slash).
-export const API_URL = import.meta.env.VITE_API_URL || "";
+export const API_URL = import.meta.env.VITE_API_URL || "https://futureforge-backend.onrender.com";
 
 /**
  * Wrapper around fetch() that automatically prefixes API_URL and
