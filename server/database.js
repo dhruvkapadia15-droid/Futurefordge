@@ -252,6 +252,13 @@ function verifyUser(email, password) {
   return user;
 }
 
+function updateUserPassword(email, password) {
+  if (!email || !password) return null;
+  db.prepare("UPDATE users SET password_hash = ? WHERE email = ?")
+    .run(hashPassword(password), email.toLowerCase());
+  return getUserByEmail(email);
+}
+
 function isAdmin(email) {
   if (!email) return false;
   return !!db.prepare("SELECT 1 FROM admins WHERE email = ?").get(email);
@@ -286,6 +293,7 @@ module.exports = {
   getUserByEmail,
   createUser,
   verifyUser,
+  updateUserPassword,
   getAllContacts,
   createContact,
   getUserById,

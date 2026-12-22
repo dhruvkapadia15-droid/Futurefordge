@@ -19,6 +19,7 @@ const {
   getUserById,
   createUser,
   verifyUser,
+  updateUserPassword,
   isAdmin,
   hasAdmins,
 } = require("./database");
@@ -75,6 +76,26 @@ function requireAdmin(req, res, next) {
 }
 
 const isProd = process.env.NODE_ENV === "production";
+
+const bootstrapAdminEmail = process.env.BOOTSTRAP_ADMIN_EMAIL?.trim().toLowerCase();
+const bootstrapAdminPassword = process.env.BOOTSTRAP_ADMIN_PASSWORD;
+
+if (bootstrapAdminEmail && bootstrapAdminPassword) {
+  let bootstrapUser = getUserByEmail(bootstrapAdminEmail);
+  if (!bootstrapUser) {
+    bootstrapUser = createUser({
+      name: "Administrator",
+      email: bootstrapAdminEmail,
+      password: bootstrapAdminPassword,
+    });
+  } else {
+    bootstrapUser = updateUserPassword(bootstrapAdminEmail, bootstrapAdminPassword);
+  }
+
+  if (bootstrapUser && !isAdmin(bootstrapAdminEmail)) {
+    createAdmin(bootstrapAdminEmail);
+  }
+}
 
 // In production, the frontend (Netlify) and backend (Render) live on different
 // domains, so the auth cookie must be sameSite:"none" + secure:true or the
