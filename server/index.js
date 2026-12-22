@@ -247,6 +247,37 @@ app.post("/api/auth/login", (req, res) => {
   res.json({ success: true, message: "Login successful.", data: { id: user.id, name: user.name, email: user.email, role } });
 });
 
+app.post("/api/auth/bootstrap-admin", (req, res) => {
+  if (hasAdmins()) {
+    return res.status(409).json({ error: "An admin account is already configured." });
+  }
+
+  const { name, email, password } = req.body;
+  if (!name || !email || !password) {
+    return res.status(400).json({ error: "Name, email and password are required." });
+  }
+
+  let user = getUserByEmail(email);
+  if (!user) {
+    user = createUser({ name, email, password });
+  } else {
+    user = updateUserPassword(email, password);
+  }
+
+  if (!isAdmin(email)) {
+    createAdmin(email);
+  }
+
+  const token = jwt.sign({ id: user.id }, JWT_SECRET, { expiresIn: "7d" });
+  res.cookie("ff_token", token, authCookieOptions());
+
+  res.json({
+    success: true,
+    message: "Admin account configured.",
+    data: { id: user.id, name: user.name, email: user.email, role: "admin" },
+  });
+});
+
 app.post("/api/auth/admin-login", (req, res) => {
   const { email, password } = req.body;
 
