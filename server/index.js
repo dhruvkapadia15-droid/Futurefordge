@@ -270,11 +270,22 @@ app.post("/api/auth/logout", (_req, res) => {
   res.json({ success: true, message: "Logged out" });
 });
 
-app.post("/api/admins", requireAdmin, (req, res) => {
+app.post("/api/admins", (req, res) => {
   const { email } = req.body;
 
   if (!email) {
     return res.status(400).json({ error: "Admin email is required." });
+  }
+
+  if (hasAdmins()) {
+    return requireAdmin(req, res, () => {
+      const admin = createAdmin(email);
+      res.status(201).json({
+        success: true,
+        message: `${email} is now an admin.`,
+        data: admin,
+      });
+    });
   }
 
   const admin = createAdmin(email);
